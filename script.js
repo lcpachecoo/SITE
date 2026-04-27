@@ -212,13 +212,11 @@ function validateForm(formId) {
     if (!el.value.trim()) { el.classList.add('is-invalid'); valid = false; }
     else el.classList.remove('is-invalid');
   });
-  // email
   form.querySelectorAll('[type=email]').forEach(el => {
     if (el.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) {
       el.classList.add('is-invalid'); valid = false;
     }
   });
-  // nota 1-5
   const nota = form.querySelector('#av-nota');
   if (nota && (nota.value < 1 || nota.value > 5)) { nota.classList.add('is-invalid'); valid = false; }
   return valid;
@@ -257,7 +255,6 @@ function refreshDashboard() {
   document.getElementById('dash-receita').textContent = 'R$' + receita.toFixed(2);
   document.getElementById('userCount').textContent = db.usuarios.length + ' usuários';
 
-  // Latest cursos
   const lc = document.getElementById('dash-latest-cursos');
   if (!db.cursos.length) { lc.innerHTML = '<div class="empty-state"><i class="bi bi-play-circle"></i><div class="mt-2">Nenhum curso</div></div>'; }
   else {
@@ -269,7 +266,6 @@ function refreshDashboard() {
     ).join('');
   }
 
-  // Latest matrículas
   const lm = document.getElementById('dash-latest-matriculas');
   if (!db.matriculas.length) { lm.innerHTML = '<div class="empty-state"><i class="bi bi-journal-check"></i><div class="mt-2">Nenhuma matrícula</div></div>'; }
   else {
@@ -283,8 +279,9 @@ function refreshDashboard() {
 }
 
 // ============================================================
-// CATEGORIAS
+// LÓGICA DAS PÁGINAS (Categorias, Cursos, Módulos, etc.)
 // ============================================================
+
 document.getElementById('form-categoria').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-categoria')) return;
@@ -321,7 +318,6 @@ function populateCategoriasAll() {
     db.categorias.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.text = c.nome; el.appendChild(o); });
     if (cur) el.value = cur;
   });
-  
   const f = document.getElementById('filter-cat-curso');
   if (f) {
     const cur = f.value;
@@ -331,9 +327,6 @@ function populateCategoriasAll() {
   }
 }
 
-// ============================================================
-// CURSOS
-// ============================================================
 function populateCursoForm() {
   populateSelect('curso-instrutor', db.usuarios, 'id', u => u.nomeCompleto);
   populateSelect('curso-categoria', db.categorias, 'id', c => c.nome);
@@ -401,9 +394,6 @@ function populateCursosAll() {
   });
 }
 
-// ============================================================
-// MÓDULOS
-// ============================================================
 document.getElementById('form-modulo').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-modulo')) return;
@@ -450,9 +440,6 @@ function populateModulosAll() {
   });
 }
 
-// ============================================================
-// AULAS
-// ============================================================
 document.getElementById('form-aula').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-aula')) return;
@@ -505,9 +492,6 @@ function populateAulasAll() {
   });
 }
 
-// ============================================================
-// TRILHAS
-// ============================================================
 document.getElementById('form-trilha').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-trilha')) return;
@@ -566,9 +550,6 @@ function populateTrilhasAll() {
   });
 }
 
-// ============================================================
-// USUÁRIOS
-// ============================================================
 document.getElementById('form-usuario').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-usuario')) return;
@@ -607,9 +588,6 @@ function populateUsuariosAll() {
   });
 }
 
-// ============================================================
-// MATRÍCULAS
-// ============================================================
 document.getElementById('form-matricula').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-matricula')) return;
@@ -637,9 +615,6 @@ function renderMatriculas() {
   </tr>`).join('');
 }
 
-// ============================================================
-// PROGRESSO
-// ============================================================
 document.getElementById('form-progresso').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-progresso')) return;
@@ -664,9 +639,6 @@ function renderProgresso() {
   </tr>`).join('');
 }
 
-// ============================================================
-// AVALIAÇÕES
-// ============================================================
 document.getElementById('form-avaliacao').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-avaliacao')) return;
@@ -695,9 +667,6 @@ function renderAvaliacoes() {
   </tr>`).join('');
 }
 
-// ============================================================
-// CERTIFICADOS
-// ============================================================
 document.getElementById('form-certificado').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-certificado')) return;
@@ -728,9 +697,6 @@ function renderCertificados() {
     </div>`).join('');
 }
 
-// ============================================================
-// PLANOS
-// ============================================================
 document.getElementById('form-plano').addEventListener('submit', e => {
   e.preventDefault();
   if (!validateForm('form-plano')) return;
@@ -765,9 +731,6 @@ function populatePlanosAll() {
   populateSelect('ass-plano', db.planos, 'id', p => `${p.nome} — R$${(+p.preco).toFixed(2)}`);
 }
 
-// ============================================================
-// ASSINATURAS
-// ============================================================
 function previewAssinatura() {
   const idPlano = document.getElementById('ass-plano').value;
   const inicio = document.getElementById('ass-inicio').value;
@@ -822,9 +785,6 @@ function populateAssinaturasAll() {
   });
 }
 
-// ============================================================
-// PAGAMENTOS
-// ============================================================
 function gerarIdTransacao() {
   const id = 'TXN-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2,4).toUpperCase();
   document.getElementById('pag-id-trans-val').value = id;
@@ -863,9 +823,6 @@ function renderPagamentos() {
   </tr>`).join('');
 }
 
-// ============================================================
-// DELETE GENÉRICO
-// ============================================================
 function deleteItem(table, id, renderFn) {
   db[table] = db[table].filter(x => x.id !== id);
   renderFn();
@@ -873,28 +830,63 @@ function deleteItem(table, id, renderFn) {
   showToast('Item removido.', 'success');
 }
 
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+document.querySelectorAll('.sidebar-link').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+const _origRefreshDashboard = refreshDashboard;
+function refreshDashboardWrapper() {
+  _origRefreshDashboard();
+  const mc = document.getElementById('userCountMobile');
+  if (mc) mc.textContent = db.usuarios.length + ' usr';
+}
+
+function updateBottomNav(page) {
+  document.querySelectorAll('.bottom-nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+}
+
+const _origNavigate = navigate;
+window.navigate = function(page) {
+  _origNavigate(page);
+  updateBottomNav(page);
+};
+
 // ============================================================
-// INIT (DADOS SIMULADOS PARA APRESENTAÇÃO)
+// INICIALIZAÇÃO DA PLATAFORMA (DADOS SIMULADOS)
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+  
   // 1. Categorias
   const cats = [
     new Categoria('Programação', 'Linguagens, frameworks e automação'),
-    new Categoria('Design', 'UI/UX e gráfico'),
-    new Categoria('Inteligência Artificial', 'Visão Computacional e Machine Learning'),
+    new Categoria('Inteligência Artificial', 'Visão Computacional, NLP e Machine Learning'),
   ];
   cats.forEach(c => db.categorias.push(c));
 
-  // 2. Usuários (Instrutores e Alunos)
+  // 2. Usuários
   const users = [
-    new Usuario('Ana Silva', 'ana@email.com', btoa('123456')), // ID 1
-    new Usuario('João Costa', 'joao@email.com', btoa('123456')), // ID 2
-    new Usuario('Lucas Pacheco', 'lucas@email.com', btoa('123456')), // ID 3
-    new Usuario('Hiorrana', 'hiorrana@email.com', btoa('123456')), // ID 4
-    new Usuario('Lorena', 'lorena@email.com', btoa('123456')), // ID 5
-    new Usuario('Vit', 'vit@email.com', btoa('123456')), // ID 6
-    new Usuario('Paula', 'paula@email.com', btoa('123456')), // ID 7
-    new Usuario('Jolly', 'jolly@email.com', btoa('123456')), // ID 8
+    new Usuario('Ana Silva', 'ana@email.com', btoa('123456')), 
+    new Usuario('João Costa', 'joao@email.com', btoa('123456')), 
+    new Usuario('Lucas Pacheco', 'lucas@email.com', btoa('123456')), 
+    new Usuario('Hiorrana', 'hiorrana@email.com', btoa('123456')), 
+    new Usuario('Lorena', 'lorena@email.com', btoa('123456')), 
+    new Usuario('Vit', 'vit@email.com', btoa('123456')), 
+    new Usuario('Paula', 'paula@email.com', btoa('123456')), 
+    new Usuario('Jolly', 'jolly@email.com', btoa('123456')), 
   ];
   users.forEach(u => db.usuarios.push(u));
 
@@ -902,56 +894,46 @@ document.addEventListener('DOMContentLoaded', () => {
   const planos = [
     new Plano('Básico', 'Acesso a cursos básicos', 29.90, 1),
     new Plano('Pro', 'Acesso ilimitado', 79.90, 6),
-    new Plano('Anual', 'Melhor custo-benefício', 149.90, 12),
   ];
   planos.forEach(p => db.planos.push(p));
 
   // 4. Cursos
-  const c1 = new Curso('Automação e Web Scraping com Python', 'Aprenda extração de dados e automação web.', 3, 1, 'Intermediário', 3, 5.5, '2026-03-10');
-  const c2 = new Curso('Detecção de Objetos com YOLO', 'Treinamento de modelos, curadoria de datasets e análise.', 3, 3, 'Avançado', 4, 8.0, '2026-04-05');
-  const c3 = new Curso('Fullstack React & Node.js', 'Construa aplicações web modernas do zero.', 1, 1, 'Iniciante', 2, 4.0, '2026-04-12');
-  const c4 = new Curso('Sistemas Operacionais em C', 'Process forking e memória compartilhada.', 2, 1, 'Avançado', 0, 10.0, '2026-04-20');
-  [c1, c2, c3, c4].forEach(c => db.cursos.push(c));
+  const c1 = new Curso('Automação e Web Scraping com Python', 'Extração de dados para inteligência de mercado.', 3, 1, 'Intermediário', 3, 5.5, '2026-03-10');
+  const c2 = new Curso('Detecção de Objetos com YOLO', 'Treinamento de modelos e curadoria de datasets.', 3, 2, 'Avançado', 4, 8.0, '2026-04-05');
+  const c3 = new Curso('NLP Aplicado ao Mercado', 'Crie Chatbots, pipelines RAG e Análise de Sentimentos.', 3, 2, 'Avançado', 2, 6.0, '2026-04-20');
+  [c1, c2, c3].forEach(c => db.cursos.push(c));
 
   // 5. Módulos
   const m1 = new Modulo(c1.id, 'Fundamentos de Scraping', 1);
-  const m2 = new Modulo(c1.id, 'Técnicas Avançadas', 2);
-  const m3 = new Modulo(c2.id, 'Arquitetura YOLO e Datasets', 1);
-  const m4 = new Modulo(c2.id, 'Métricas e Avaliação de Modelos', 2);
-  const m5 = new Modulo(c3.id, 'Introdução ao React', 1);
-  [m1, m2, m3, m4, m5].forEach(m => db.modulos.push(m));
+  const m2 = new Modulo(c2.id, 'Arquitetura YOLO e Datasets', 1);
+  const m3 = new Modulo(c3.id, 'Fundamentos de NLP e RAG', 1);
+  [m1, m2, m3].forEach(m => db.modulos.push(m));
 
   // 6. Aulas
   const aulas = [
     new Aula(m1.id, 'Setup do Ambiente e Selenium Básico', 'Vídeo', '', 25, 1),
-    new Aula(m1.id, 'Crawling vs Scraping na Prática', 'Texto', '', 15, 2),
-    new Aula(m2.id, 'Bypass com Undetected Chromedriver', 'Vídeo', '', 40, 1),
-    
-    new Aula(m3.id, 'Evolução do YOLO (v10 a v12)', 'Vídeo', '', 35, 1),
-    new Aula(m3.id, 'Posicionamento Aleatório em Dados Sintéticos', 'Texto', '', 20, 2),
-    new Aula(m4.id, 'Entendendo a métrica mAP@0.5', 'Vídeo', '', 30, 1),
-    new Aula(m4.id, 'IA aplicada ao Controle de Pragas Urbanas', 'Vídeo', '', 45, 2),
-
-    new Aula(m5.id, 'Criando componentes visuais', 'Vídeo', '', 25, 1),
-    new Aula(m5.id, 'Integração de APIs com FastAPI e React', 'Texto', '', 15, 2)
+    new Aula(m1.id, 'Bypass com Undetected Chromedriver', 'Vídeo', '', 40, 2),
+    new Aula(m2.id, 'Posicionamento Aleatório em Dados Sintéticos', 'Texto', '', 20, 1),
+    new Aula(m2.id, 'IA aplicada ao Controle de Pragas Urbanas', 'Vídeo', '', 45, 2),
+    new Aula(m3.id, 'Construindo Chatbots com LLMs e RAG', 'Vídeo', '', 35, 1),
+    new Aula(m3.id, 'Análise de Sentimentos para Dados de Mercado', 'Vídeo', '', 30, 2)
   ];
   aulas.forEach(a => db.aulas.push(a));
 
-  // 7. Matrículas Aleatórias
+  // 7. Matrículas
   db.matriculas.push(new Matricula(4, c1.id, '2026-04-20'));
   db.matriculas.push(new Matricula(5, c2.id, '2026-04-22'));
-  db.matriculas.push(new Matricula(6, c2.id, '2026-04-24'));
+  db.matriculas.push(new Matricula(6, c3.id, '2026-04-24'));
   db.matriculas.push(new Matricula(7, c3.id, '2026-04-25'));
-  db.matriculas.push(new Matricula(8, c3.id, '2026-04-26'));
   db.matriculas.push(new Matricula(4, c2.id, '2026-04-27'));
 
-  // 8. Alguns Pagamentos Iniciais para a Receita aparecer no Dashboard
-  db.assinaturas.push(new Assinatura(4, 1, '2026-04-20', '2026-05-20')); // Hiorrana no Básico
-  db.assinaturas.push(new Assinatura(5, 2, '2026-04-22', '2026-10-22')); // Lorena no Pro
+  // 8. Assinaturas e Pagamentos
+  db.assinaturas.push(new Assinatura(4, 1, '2026-04-20', '2026-05-20'));
+  db.assinaturas.push(new Assinatura(5, 2, '2026-04-22', '2026-10-22'));
   db.pagamentos.push(new Pagamento(1, 29.90, '2026-04-20', 'PIX', 'TXN-A1B2C3'));
   db.pagamentos.push(new Pagamento(2, 79.90, '2026-04-22', 'Cartão de Crédito', 'TXN-X9Y8Z7'));
 
-  // Renderizar o estado da aplicação
+  // Renderizar estados iniciais
   renderCategorias();
   renderUsuarios();
   renderModulos();
@@ -973,53 +955,14 @@ document.addEventListener('DOMContentLoaded', () => {
   populatePlanosAll();
   populateTrilhasAll();
   
-  refreshDashboard();
+  // Atualizar dashboard com todos os dados
+  refreshDashboardWrapper();
   navigate('dashboard');
 
-  // Ajustar campos de data para o dia atual
+  // Ajustar campos de data com o dia atual
   const today = new Date().toISOString().split('T')[0];
   ['mat-data','prog-data','pag-data','ass-inicio','curso-data-pub'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = today;
   });
 });
-
-// ============================================================
-// SIDEBAR MOBILE CONTROLS
-// ============================================================
-function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('sidebarOverlay').classList.toggle('open');
-}
-function closeSidebar() {
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('sidebarOverlay').classList.remove('open');
-}
-
-// Close sidebar on nav click in mobile
-document.querySelectorAll('.sidebar-link').forEach(link => {
-  link.addEventListener('click', () => {
-    if (window.innerWidth <= 768) closeSidebar();
-  });
-});
-
-// Update mobile user count badge
-const _origRefreshDashboard = refreshDashboard;
-function refreshDashboard() {
-  _origRefreshDashboard();
-  const mc = document.getElementById('userCountMobile');
-  if (mc) mc.textContent = db.usuarios.length + ' usr';
-}
-
-// Update bottom nav active state
-function updateBottomNav(page) {
-  document.querySelectorAll('.bottom-nav-item').forEach(el => {
-    el.classList.toggle('active', el.dataset.page === page);
-  });
-}
-
-const _origNavigate = navigate;
-window.navigate = function(page) {
-  _origNavigate(page);
-  updateBottomNav(page);
-};
