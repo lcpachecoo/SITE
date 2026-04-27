@@ -9,24 +9,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
   
-  <link href="style.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
 <nav class="navbar-custom d-flex align-items-center justify-content-between">
-  <div class="navbar-brand mb-0">
-    <span>Edu<em>Lab</em></span>
-  </div>
   <div class="d-flex align-items-center gap-2">
+    <button class="btn-hamburger" id="btnHamburger" onclick="toggleSidebar()" aria-label="Menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="navbar-brand mb-0">
+      <span>Edu<em>Lab</em></span>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2 nav-desktop-links">
     <span class="nav-link-custom" onclick="navigate('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</span>
     <span class="nav-link-custom" onclick="navigate('cursos')"><i class="bi bi-play-circle"></i> Cursos</span>
     <span class="nav-link-custom" onclick="navigate('usuarios')"><i class="bi bi-people"></i> Usuários</span>
     <span class="badge" style="background:rgba(91,143,255,.15);color:var(--accent);font-size:.75rem;padding:.3rem .7rem;border-radius:99px;" id="userCount">0 usuários</span>
   </div>
+  <span class="badge d-md-none" style="background:rgba(91,143,255,.15);color:var(--accent);font-size:.72rem;padding:.3rem .6rem;border-radius:99px;" id="userCountMobile">0</span>
 </nav>
 
 <div class="d-flex">
-<div class="sidebar">
+<div class="sidebar" id="sidebar">
+  <div class="d-flex align-items-center justify-content-between mb-2 d-md-none">
+    <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:var(--accent)">Edu<span style="color:var(--accent2)">Lab</span></span>
+    <button onclick="closeSidebar()" style="background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:.2rem .4rem;border-radius:6px"><i class="bi bi-x-lg"></i></button>
+  </div>
   <div class="sidebar-section">Acadêmico</div>
   <a class="sidebar-link" onclick="navigate('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
   <a class="sidebar-link" onclick="navigate('categorias')"><i class="bi bi-tag-fill"></i> Categorias</a>
@@ -716,6 +728,25 @@
 </div></div><div class="toast-container-custom" id="toastContainer"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="script.js"></script>
+<script src="script.js" defer></script>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bottom-nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+    <i class="bi bi-grid-1x2-fill"></i><span>Início</span>
+  </button>
+  <button class="bottom-nav-item" data-page="cursos" onclick="navigate('cursos')">
+    <i class="bi bi-play-circle-fill"></i><span>Cursos</span>
+  </button>
+  <button class="bottom-nav-item" data-page="matriculas" onclick="navigate('matriculas')">
+    <i class="bi bi-journal-check"></i><span>Matrículas</span>
+  </button>
+  <button class="bottom-nav-item" data-page="pagamentos" onclick="navigate('pagamentos')">
+    <i class="bi bi-cash-coin"></i><span>Pagamentos</span>
+  </button>
+  <button class="bottom-nav-item" onclick="toggleSidebar()">
+    <i class="bi bi-list"></i><span>Menu</span>
+  </button>
+</nav>
+
 </body>
 </html>

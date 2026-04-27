@@ -321,7 +321,7 @@ function populateCategoriasAll() {
     db.categorias.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.text = c.nome; el.appendChild(o); });
     if (cur) el.value = cur;
   });
-  // filter-cat-curso special (has "Todas")
+  
   const f = document.getElementById('filter-cat-curso');
   if (f) {
     const cur = f.value;
@@ -371,7 +371,7 @@ function renderCursos() {
   );
   if (!filtered.length) { grid.innerHTML = '<div class="col-12"><div class="empty-state"><i class="bi bi-play-circle"></i><div class="mt-2">Nenhum curso encontrado</div></div></div>'; return; }
   grid.innerHTML = filtered.map(c => `
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
       <div class="course-card">
         <div class="cat-tag">${getNome(db.categorias, c.idCategoria)}</div>
         <h6>${c.titulo}</h6>
@@ -715,7 +715,7 @@ function renderCertificados() {
   const grid = document.getElementById('grid-certificados');
   if (!db.certificados.length) { grid.innerHTML = '<div class="col-12"><div class="empty-state"><i class="bi bi-award"></i><div class="mt-2">Nenhum certificado emitido</div></div></div>'; return; }
   grid.innerHTML = db.certificados.map(c => `
-    <div class="col-md-6">
+    <div class="col-12 col-md-6">
       <div class="cert-card">
         <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em">Certificado de Conclusão</div>
         <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin:.5rem 0">${getNome(db.cursos,c.idCurso,'titulo')}</div>
@@ -750,7 +750,7 @@ function renderPlanos() {
   const grid = document.getElementById('grid-planos');
   if (!db.planos.length) { grid.innerHTML = '<div class="col-12"><div class="empty-state"><i class="bi bi-credit-card"></i><div class="mt-2">Nenhum plano</div></div></div>'; return; }
   grid.innerHTML = db.planos.map(p => `
-    <div class="col-md-6">
+    <div class="col-12 col-md-6">
       <div class="plan-card">
         <div class="plan-name">${p.nome}</div>
         <div class="plan-price">R$${(+p.preco).toFixed(2)}</div>
@@ -876,8 +876,8 @@ function deleteItem(table, id, renderFn) {
 // ============================================================
 // INIT
 // ============================================================
-(function init() {
-  // Seed some initial data for demo
+document.addEventListener('DOMContentLoaded', () => {
+  // Seed initial data for demo
   const cats = [
     new Categoria('Programação', 'Linguagens e frameworks'),
     new Categoria('Design', 'UI/UX e gráfico'),
@@ -927,4 +927,44 @@ function deleteItem(table, id, renderFn) {
     const el = document.getElementById(id);
     if (el) el.value = today;
   });
-})();
+});
+
+// ============================================================
+// SIDEBAR MOBILE CONTROLS
+// ============================================================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// Close sidebar on nav click in mobile
+document.querySelectorAll('.sidebar-link').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+// Update mobile user count badge
+const _origRefreshDashboard = refreshDashboard;
+function refreshDashboard() {
+  _origRefreshDashboard();
+  const mc = document.getElementById('userCountMobile');
+  if (mc) mc.textContent = db.usuarios.length + ' usr';
+}
+
+// Update bottom nav active state
+function updateBottomNav(page) {
+  document.querySelectorAll('.bottom-nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+}
+
+const _origNavigate = navigate;
+window.navigate = function(page) {
+  _origNavigate(page);
+  updateBottomNav(page);
+};
