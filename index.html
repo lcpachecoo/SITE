@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduLab — Plataforma de Cursos Online</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  
+  <link href="style.css" rel="stylesheet"/>
+</head>
+<body>
+
+<nav class="navbar-custom d-flex align-items-center justify-content-between">
+  <div class="navbar-brand mb-0">
+    <span>Edu<em>Lab</em></span>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="nav-link-custom" onclick="navigate('dashboard')"><i class="bi bi-grid-1x2"></i> Dashboard</span>
+    <span class="nav-link-custom" onclick="navigate('cursos')"><i class="bi bi-play-circle"></i> Cursos</span>
+    <span class="nav-link-custom" onclick="navigate('usuarios')"><i class="bi bi-people"></i> Usuários</span>
+    <span class="badge" style="background:rgba(91,143,255,.15);color:var(--accent);font-size:.75rem;padding:.3rem .7rem;border-radius:99px;" id="userCount">0 usuários</span>
+  </div>
+</nav>
+
+<div class="d-flex">
+<div class="sidebar">
+  <div class="sidebar-section">Acadêmico</div>
+  <a class="sidebar-link" onclick="navigate('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+  <a class="sidebar-link" onclick="navigate('categorias')"><i class="bi bi-tag-fill"></i> Categorias</a>
+  <a class="sidebar-link" onclick="navigate('cursos')"><i class="bi bi-play-circle-fill"></i> Cursos</a>
+  <a class="sidebar-link" onclick="navigate('modulos')"><i class="bi bi-collection-fill"></i> Módulos</a>
+  <a class="sidebar-link" onclick="navigate('aulas')"><i class="bi bi-camera-video-fill"></i> Aulas</a>
+  <a class="sidebar-link" onclick="navigate('trilhas')"><i class="bi bi-diagram-3-fill"></i> Trilhas</a>
+
+  <div class="sidebar-section">Usuários</div>
+  <a class="sidebar-link" onclick="navigate('usuarios')"><i class="bi bi-person-fill"></i> Usuários</a>
+  <a class="sidebar-link" onclick="navigate('matriculas')"><i class="bi bi-journal-check"></i> Matrículas</a>
+  <a class="sidebar-link" onclick="navigate('progresso')"><i class="bi bi-bar-chart-fill"></i> Progresso</a>
+  <a class="sidebar-link" onclick="navigate('avaliacoes')"><i class="bi bi-star-fill"></i> Avaliações</a>
+  <a class="sidebar-link" onclick="navigate('certificados')"><i class="bi bi-award-fill"></i> Certificados</a>
+
+  <div class="sidebar-section">Financeiro</div>
+  <a class="sidebar-link" onclick="navigate('planos')"><i class="bi bi-credit-card-fill"></i> Planos</a>
+  <a class="sidebar-link" onclick="navigate('assinaturas')"><i class="bi bi-repeat"></i> Assinaturas</a>
+  <a class="sidebar-link" onclick="navigate('pagamentos')"><i class="bi bi-cash-coin"></i> Pagamentos</a>
+</div>
+
+<div class="main-content">
+
+  <div class="page active" id="page-dashboard">
+    <div class="section-title">Dashboard</div>
+    <div class="section-sub">Visão geral da plataforma</div>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="label">Usuários</div>
+              <div class="value" id="dash-usuarios">0</div>
+            </div>
+            <i class="bi bi-people-fill icon" style="color:var(--accent)"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="label">Cursos</div>
+              <div class="value" id="dash-cursos">0</div>
+            </div>
+            <i class="bi bi-play-circle-fill icon" style="color:var(--accent2)"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="label">Matrículas</div>
+              <div class="value" id="dash-matriculas">0</div>
+            </div>
+            <i class="bi bi-journal-check icon" style="color:var(--accent3)"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="label">Receita</div>
+              <div class="value" id="dash-receita">R$0</div>
+            </div>
+            <i class="bi bi-cash-coin icon" style="color:var(--warn)"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif">Últimos Cursos</div>
+          <div id="dash-latest-cursos"><div class="empty-state"><i class="bi bi-play-circle"></i><div class="mt-2">Nenhum curso</div></div></div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif">Últimas Matrículas</div>
+          <div id="dash-latest-matriculas"><div class="empty-state"><i class="bi bi-journal-check"></i><div class="mt-2">Nenhuma matrícula</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-categorias">
+    <div class="section-title">Categorias</div>
+    <div class="section-sub">Gerencie as categorias de cursos</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Nova Categoria</div>
+          <form id="form-categoria" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Nome *</label>
+              <input type="text" class="form-control" id="cat-nome" placeholder="Ex: Programação" required>
+              <div class="invalid-feedback">Nome obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descrição</label>
+              <textarea class="form-control" id="cat-desc" rows="3" placeholder="Descrição da categoria..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Cadastrar Categoria</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Nome</th><th>Descrição</th><th>Cursos</th><th>Ações</th></tr></thead>
+            <tbody id="tbody-categorias">
+              <tr><td colspan="5"><div class="empty-state"><i class="bi bi-tag"></i><div class="mt-2">Nenhuma categoria</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-cursos">
+    <div class="section-title">Cursos</div>
+    <div class="section-sub">Cadastre e gerencie os cursos da plataforma</div>
+    <div class="tabs-custom">
+      <div class="tab-item active" onclick="switchTab('cursos','lista')">Listar Cursos</div>
+      <div class="tab-item" onclick="switchTab('cursos','form')">+ Novo Curso</div>
+    </div>
+    <div id="tab-cursos-lista">
+      <div class="mb-3 d-flex gap-2">
+        <select class="form-select" id="filter-cat-curso" style="max-width:200px" onchange="renderCursos()">
+          <option value="">Todas as categorias</option>
+        </select>
+        <select class="form-select" id="filter-nivel-curso" style="max-width:180px" onchange="renderCursos()">
+          <option value="">Todos os níveis</option>
+          <option>Iniciante</option><option>Intermediário</option><option>Avançado</option>
+        </select>
+      </div>
+      <div class="row g-3" id="grid-cursos">
+        <div class="col-12"><div class="empty-state"><i class="bi bi-play-circle"></i><div class="mt-2">Nenhum curso cadastrado</div></div></div>
+      </div>
+    </div>
+    <div id="tab-cursos-form" style="display:none">
+      <div class="stat-card" style="max-width:600px">
+        <form id="form-curso" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Título *</label>
+              <input type="text" class="form-control" id="curso-titulo" required>
+              <div class="invalid-feedback">Título obrigatório.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Descrição</label>
+              <textarea class="form-control" id="curso-desc" rows="3"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Instrutor *</label>
+              <select class="form-select" id="curso-instrutor" required>
+                <option value="">Selecione...</option>
+              </select>
+              <div class="invalid-feedback">Selecione um instrutor.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Categoria *</label>
+              <select class="form-select" id="curso-categoria" required>
+                <option value="">Selecione...</option>
+              </select>
+              <div class="invalid-feedback">Selecione uma categoria.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Nível *</label>
+              <select class="form-select" id="curso-nivel" required>
+                <option value="">Selecione...</option>
+                <option>Iniciante</option><option>Intermediário</option><option>Avançado</option>
+              </select>
+              <div class="invalid-feedback">Selecione o nível.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Total de Aulas</label>
+              <input type="number" class="form-control" id="curso-total-aulas" min="0" value="0">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Total de Horas</label>
+              <input type="number" class="form-control" id="curso-total-horas" min="0" value="0" step="0.5">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Data de Publicação</label>
+              <input type="date" class="form-control" id="curso-data-pub">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-primary-custom">Cadastrar Curso</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-modulos">
+    <div class="section-title">Módulos</div>
+    <div class="section-sub">Adicione módulos aos cursos</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Novo Módulo</div>
+          <form id="form-modulo" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Curso *</label>
+              <select class="form-select" id="mod-curso" required>
+                <option value="">Selecione um curso...</option>
+              </select>
+              <div class="invalid-feedback">Selecione um curso.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Título do Módulo *</label>
+              <input type="text" class="form-control" id="mod-titulo" required>
+              <div class="invalid-feedback">Título obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Ordem *</label>
+              <input type="number" class="form-control" id="mod-ordem" min="1" value="1" required>
+              <div class="invalid-feedback">Ordem obrigatória.</div>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Adicionar Módulo</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="mb-3">
+          <select class="form-select" id="filter-mod-curso" onchange="renderModulos()" style="max-width:250px">
+            <option value="">Todos os cursos</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Curso</th><th>Título</th><th>Ordem</th><th>Aulas</th><th>Ações</th></tr></thead>
+            <tbody id="tbody-modulos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-aulas">
+    <div class="section-title">Aulas</div>
+    <div class="section-sub">Adicione aulas aos módulos</div>
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Nova Aula</div>
+          <form id="form-aula" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Módulo *</label>
+              <select class="form-select" id="aula-modulo" required>
+                <option value="">Selecione um módulo...</option>
+              </select>
+              <div class="invalid-feedback">Selecione um módulo.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Título da Aula *</label>
+              <input type="text" class="form-control" id="aula-titulo" required>
+              <div class="invalid-feedback">Título obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Tipo de Conteúdo *</label>
+              <select class="form-select" id="aula-tipo" required>
+                <option value="">Selecione...</option>
+                <option>Vídeo</option><option>Texto</option><option>Quiz</option>
+              </select>
+              <div class="invalid-feedback">Selecione o tipo.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">URL do Conteúdo</label>
+              <input type="url" class="form-control" id="aula-url" placeholder="https://...">
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label">Duração (min)</label>
+                <input type="number" class="form-control" id="aula-duracao" min="1" value="10">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Ordem *</label>
+                <input type="number" class="form-control" id="aula-ordem" min="1" value="1" required>
+                <div class="invalid-feedback">Ordem obrigatória.</div>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Adicionar Aula</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-7">
+        <div class="mb-3">
+          <select class="form-select" id="filter-aula-modulo" onchange="renderAulas()" style="max-width:250px">
+            <option value="">Todos os módulos</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Módulo</th><th>Título</th><th>Tipo</th><th>Min</th><th>Ord</th><th>Ações</th></tr></thead>
+            <tbody id="tbody-aulas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-trilhas">
+    <div class="section-title">Trilhas de Conhecimento</div>
+    <div class="section-sub">Organize cursos em trilhas temáticas</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card mb-3">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Nova Trilha</div>
+          <form id="form-trilha" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Título *</label>
+              <input type="text" class="form-control" id="trilha-titulo" required>
+              <div class="invalid-feedback">Título obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descrição</label>
+              <textarea class="form-control" id="trilha-desc" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Categoria</label>
+              <select class="form-select" id="trilha-cat">
+                <option value="">Nenhuma</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Criar Trilha</button>
+          </form>
+        </div>
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Adicionar Curso à Trilha</div>
+          <form id="form-trilha-curso" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Trilha *</label>
+              <select class="form-select" id="tc-trilha" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione uma trilha.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Curso *</label>
+              <select class="form-select" id="tc-curso" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um curso.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Ordem</label>
+              <input type="number" class="form-control" id="tc-ordem" value="1" min="1">
+            </div>
+            <button type="submit" class="btn-outline-custom w-100">Adicionar</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div id="list-trilhas"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-usuarios">
+    <div class="section-title">Usuários</div>
+    <div class="section-sub">Cadastro e listagem de usuários</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Novo Usuário</div>
+          <form id="form-usuario" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Nome Completo *</label>
+              <input type="text" class="form-control" id="usr-nome" required>
+              <div class="invalid-feedback">Nome obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">E-mail *</label>
+              <input type="email" class="form-control" id="usr-email" required>
+              <div class="invalid-feedback">E-mail válido obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Senha *</label>
+              <input type="password" class="form-control" id="usr-senha" required minlength="6">
+              <div class="invalid-feedback">Mínimo 6 caracteres.</div>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Cadastrar Usuário</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Nome</th><th>E-mail</th><th>Cadastro</th><th>Matrículas</th><th>Ações</th></tr></thead>
+            <tbody id="tbody-usuarios">
+              <tr><td colspan="6"><div class="empty-state"><i class="bi bi-people"></i><div class="mt-2">Nenhum usuário</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-matriculas">
+    <div class="section-title">Matrículas</div>
+    <div class="section-sub">Gerencie as matrículas de alunos</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Nova Matrícula</div>
+          <form id="form-matricula" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Usuário *</label>
+              <select class="form-select" id="mat-usuario" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um usuário.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Curso *</label>
+              <select class="form-select" id="mat-curso" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um curso.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data da Matrícula</label>
+              <input type="date" class="form-control" id="mat-data">
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Realizar Matrícula</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Usuário</th><th>Curso</th><th>Data</th><th>Conclusão</th><th>Ações</th></tr></thead>
+            <tbody id="tbody-matriculas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-progresso">
+    <div class="section-title">Progresso de Aulas</div>
+    <div class="section-sub">Marque aulas como concluídas</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Registrar Progresso</div>
+          <form id="form-progresso" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Usuário *</label>
+              <select class="form-select" id="prog-usuario" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um usuário.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Aula *</label>
+              <select class="form-select" id="prog-aula" required><option value="">Selecione uma aula...</option></select>
+              <div class="invalid-feedback">Selecione uma aula.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="prog-status">
+                <option>Concluído</option><option>Em andamento</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data de Conclusão</label>
+              <input type="date" class="form-control" id="prog-data">
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Registrar</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>Usuário</th><th>Aula</th><th>Status</th><th>Data</th></tr></thead>
+            <tbody id="tbody-progresso"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-avaliacoes">
+    <div class="section-title">Avaliações</div>
+    <div class="section-sub">Avaliações dos alunos nos cursos</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Nova Avaliação</div>
+          <form id="form-avaliacao" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Usuário *</label>
+              <select class="form-select" id="av-usuario" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um usuário.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Curso *</label>
+              <select class="form-select" id="av-curso" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um curso.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nota (1-5) *</label>
+              <input type="number" class="form-control" id="av-nota" min="1" max="5" required>
+              <div class="invalid-feedback">Nota entre 1 e 5.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Comentário</label>
+              <textarea class="form-control" id="av-comentario" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Avaliar</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>Usuário</th><th>Curso</th><th>Nota</th><th>Comentário</th><th>Data</th></tr></thead>
+            <tbody id="tbody-avaliacoes"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-certificados">
+    <div class="section-title">Certificados</div>
+    <div class="section-sub">Emissão e verificação de certificados</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Emitir Certificado</div>
+          <form id="form-certificado" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Usuário *</label>
+              <select class="form-select" id="cert-usuario" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um usuário.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Curso *</label>
+              <select class="form-select" id="cert-curso" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um curso.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Trilha (opcional)</label>
+              <select class="form-select" id="cert-trilha"><option value="">Nenhuma</option></select>
+            </div>
+            <button type="submit" class="btn-success-custom w-100"><i class="bi bi-award"></i> Emitir Certificado</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div id="grid-certificados" class="row g-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-planos">
+    <div class="section-title">Planos</div>
+    <div class="section-sub">Defina os planos de assinatura</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Novo Plano</div>
+          <form id="form-plano" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Nome *</label>
+              <input type="text" class="form-control" id="plano-nome" required>
+              <div class="invalid-feedback">Nome obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Descrição</label>
+              <textarea class="form-control" id="plano-desc" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Preço (R$) *</label>
+              <input type="number" class="form-control" id="plano-preco" min="0" step="0.01" required>
+              <div class="invalid-feedback">Preço obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Duração (meses) *</label>
+              <input type="number" class="form-control" id="plano-duracao" min="1" required>
+              <div class="invalid-feedback">Duração obrigatória.</div>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Criar Plano</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="row g-3" id="grid-planos">
+          <div class="col-12"><div class="empty-state"><i class="bi bi-credit-card"></i><div class="mt-2">Nenhum plano</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-assinaturas">
+    <div class="section-title">Assinaturas</div>
+    <div class="section-sub">Gerencie as assinaturas dos usuários</div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Nova Assinatura</div>
+          <form id="form-assinatura" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Usuário *</label>
+              <select class="form-select" id="ass-usuario" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um usuário.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Plano *</label>
+              <select class="form-select" id="ass-plano" required onchange="previewAssinatura()"><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione um plano.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data de Início *</label>
+              <input type="date" class="form-control" id="ass-inicio" required onchange="previewAssinatura()">
+              <div class="invalid-feedback">Data obrigatória.</div>
+            </div>
+            <div id="preview-ass" style="display:none" class="alert-custom alert-success-custom mb-3">
+              <small>Término: <strong id="preview-ass-fim"></strong></small>
+            </div>
+            <button type="submit" class="btn-primary-custom w-100">Criar Assinatura</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Usuário</th><th>Plano</th><th>Início</th><th>Fim</th><th>Ações</th></tr></thead>
+            <tbody id="tbody-assinaturas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-pagamentos">
+    <div class="section-title">Pagamentos</div>
+    <div class="section-sub">Simule pagamentos de assinaturas</div>
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="stat-card">
+          <div class="fw-bold mb-3" style="font-family:'Syne',sans-serif;font-size:1rem">Registrar Pagamento</div>
+          <form id="form-pagamento" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Assinatura *</label>
+              <select class="form-select" id="pag-assinatura" required><option value="">Selecione...</option></select>
+              <div class="invalid-feedback">Selecione uma assinatura.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Valor Pago (R$) *</label>
+              <input type="number" class="form-control" id="pag-valor" min="0" step="0.01" required>
+              <div class="invalid-feedback">Valor obrigatório.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Método de Pagamento *</label>
+              <select class="form-select" id="pag-metodo" required>
+                <option value="">Selecione...</option>
+                <option>Cartão de Crédito</option><option>Cartão de Débito</option>
+                <option>PIX</option><option>Boleto Bancário</option>
+              </select>
+              <div class="invalid-feedback">Selecione o método.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data do Pagamento *</label>
+              <input type="date" class="form-control" id="pag-data" required>
+              <div class="invalid-feedback">Data obrigatória.</div>
+            </div>
+            <div id="pag-id-trans" class="mb-3" style="display:none">
+              <label class="form-label">ID da Transação (gerado automaticamente)</label>
+              <input type="text" class="form-control" id="pag-id-trans-val" readonly style="font-family:monospace;font-size:.8rem">
+            </div>
+            <button type="button" class="btn-outline-custom w-100 mb-2" onclick="gerarIdTransacao()">Gerar ID da Transação</button>
+            <button type="submit" class="btn-success-custom w-100">Confirmar Pagamento</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-7">
+        <div class="table-wrap">
+          <table class="table-custom">
+            <thead><tr><th>#</th><th>Assinatura</th><th>Valor</th><th>Método</th><th>ID Transação</th><th>Data</th></tr></thead>
+            <tbody id="tbody-pagamentos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div><div class="toast-container-custom" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
