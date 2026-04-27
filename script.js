@@ -874,102 +874,6 @@ function deleteItem(table, id, renderFn) {
 }
 
 // ============================================================
-// INIT
-// ============================================================
-document.addEventListener('DOMContentLoaded', () => {
-  // Seed initial data for demo
-  const cats = [
-    new Categoria('Programação', 'Linguagens e frameworks'),
-    new Categoria('Design', 'UI/UX e gráfico'),
-    new Categoria('Dados', 'Data Science e BI'),
-  ];
-  cats.forEach(c => db.categorias.push(c));
-
-  const users = [
-    new Usuario('Ana Silva', 'ana@email.com', btoa('123456')),
-    new Usuario('João Costa', 'joao@email.com', btoa('123456')),
-  ];
-  users.forEach(u => db.usuarios.push(u));
-
-  const planos = [
-    new Plano('Básico', 'Acesso a cursos básicos', 29.90, 1),
-    new Plano('Pro', 'Acesso ilimitado', 79.90, 6),
-    new Plano('Anual', 'Melhor custo-benefício', 149.90, 12),
-  ];
-  planos.forEach(p => db.planos.push(p));
-
-  // Render initial states
-  renderCategorias();
-  renderUsuarios();
-  renderModulos();
-  renderAulas();
-  renderTrilhas();
-  renderMatriculas();
-  renderProgresso();
-  renderAvaliacoes();
-  renderCertificados();
-  renderPlanos();
-  renderAssinaturas();
-  renderPagamentos();
-  populateCategoriasAll();
-  populateCursosAll();
-  populateModulosAll();
-  populateAulasAll();
-  populateUsuariosAll();
-  populatePlanosAll();
-  populateTrilhasAll();
-  refreshDashboard();
-  navigate('dashboard');
-
-  // Set today's date on date fields
-  const today = new Date().toISOString().split('T')[0];
-  ['mat-data','prog-data','pag-data','ass-inicio','curso-data-pub'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = today;
-  });
-});
-
-// ============================================================
-// SIDEBAR MOBILE CONTROLS
-// ============================================================
-function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('sidebarOverlay').classList.toggle('open');
-}
-function closeSidebar() {
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('sidebarOverlay').classList.remove('open');
-}
-
-// Close sidebar on nav click in mobile
-document.querySelectorAll('.sidebar-link').forEach(link => {
-  link.addEventListener('click', () => {
-    if (window.innerWidth <= 768) closeSidebar();
-  });
-});
-
-// Update mobile user count badge
-const _origRefreshDashboard = refreshDashboard;
-function refreshDashboard() {
-  _origRefreshDashboard();
-  const mc = document.getElementById('userCountMobile');
-  if (mc) mc.textContent = db.usuarios.length + ' usr';
-}
-
-// Update bottom nav active state
-function updateBottomNav(page) {
-  document.querySelectorAll('.bottom-nav-item').forEach(el => {
-    el.classList.toggle('active', el.dataset.page === page);
-  });
-}
-
-const _origNavigate = navigate;
-window.navigate = function(page) {
-  _origNavigate(page);
-  updateBottomNav(page);
-};
-
-// ============================================================
 // INIT (DADOS SIMULADOS PARA APRESENTAÇÃO)
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -1079,3 +983,43 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.value = today;
   });
 });
+
+// ============================================================
+// SIDEBAR MOBILE CONTROLS
+// ============================================================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// Close sidebar on nav click in mobile
+document.querySelectorAll('.sidebar-link').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 768) closeSidebar();
+  });
+});
+
+// Update mobile user count badge
+const _origRefreshDashboard = refreshDashboard;
+function refreshDashboard() {
+  _origRefreshDashboard();
+  const mc = document.getElementById('userCountMobile');
+  if (mc) mc.textContent = db.usuarios.length + ' usr';
+}
+
+// Update bottom nav active state
+function updateBottomNav(page) {
+  document.querySelectorAll('.bottom-nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+}
+
+const _origNavigate = navigate;
+window.navigate = function(page) {
+  _origNavigate(page);
+  updateBottomNav(page);
+};
