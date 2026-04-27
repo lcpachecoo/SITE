@@ -968,3 +968,114 @@ window.navigate = function(page) {
   _origNavigate(page);
   updateBottomNav(page);
 };
+
+// ============================================================
+// INIT (DADOS SIMULADOS PARA APRESENTAÇÃO)
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Categorias
+  const cats = [
+    new Categoria('Programação', 'Linguagens, frameworks e automação'),
+    new Categoria('Design', 'UI/UX e gráfico'),
+    new Categoria('Inteligência Artificial', 'Visão Computacional e Machine Learning'),
+  ];
+  cats.forEach(c => db.categorias.push(c));
+
+  // 2. Usuários (Instrutores e Alunos)
+  const users = [
+    new Usuario('Ana Silva', 'ana@email.com', btoa('123456')), // ID 1
+    new Usuario('João Costa', 'joao@email.com', btoa('123456')), // ID 2
+    new Usuario('Lucas Pacheco', 'lucas@email.com', btoa('123456')), // ID 3
+    new Usuario('Hiorrana', 'hiorrana@email.com', btoa('123456')), // ID 4
+    new Usuario('Lorena', 'lorena@email.com', btoa('123456')), // ID 5
+    new Usuario('Vit', 'vit@email.com', btoa('123456')), // ID 6
+    new Usuario('Paula', 'paula@email.com', btoa('123456')), // ID 7
+    new Usuario('Jolly', 'jolly@email.com', btoa('123456')), // ID 8
+  ];
+  users.forEach(u => db.usuarios.push(u));
+
+  // 3. Planos
+  const planos = [
+    new Plano('Básico', 'Acesso a cursos básicos', 29.90, 1),
+    new Plano('Pro', 'Acesso ilimitado', 79.90, 6),
+    new Plano('Anual', 'Melhor custo-benefício', 149.90, 12),
+  ];
+  planos.forEach(p => db.planos.push(p));
+
+  // 4. Cursos
+  const c1 = new Curso('Automação e Web Scraping com Python', 'Aprenda extração de dados e automação web.', 3, 1, 'Intermediário', 3, 5.5, '2026-03-10');
+  const c2 = new Curso('Detecção de Objetos com YOLO', 'Treinamento de modelos, curadoria de datasets e análise.', 3, 3, 'Avançado', 4, 8.0, '2026-04-05');
+  const c3 = new Curso('Fullstack React & Node.js', 'Construa aplicações web modernas do zero.', 1, 1, 'Iniciante', 2, 4.0, '2026-04-12');
+  const c4 = new Curso('Sistemas Operacionais em C', 'Process forking e memória compartilhada.', 2, 1, 'Avançado', 0, 10.0, '2026-04-20');
+  [c1, c2, c3, c4].forEach(c => db.cursos.push(c));
+
+  // 5. Módulos
+  const m1 = new Modulo(c1.id, 'Fundamentos de Scraping', 1);
+  const m2 = new Modulo(c1.id, 'Técnicas Avançadas', 2);
+  const m3 = new Modulo(c2.id, 'Arquitetura YOLO e Datasets', 1);
+  const m4 = new Modulo(c2.id, 'Métricas e Avaliação de Modelos', 2);
+  const m5 = new Modulo(c3.id, 'Introdução ao React', 1);
+  [m1, m2, m3, m4, m5].forEach(m => db.modulos.push(m));
+
+  // 6. Aulas
+  const aulas = [
+    new Aula(m1.id, 'Setup do Ambiente e Selenium Básico', 'Vídeo', '', 25, 1),
+    new Aula(m1.id, 'Crawling vs Scraping na Prática', 'Texto', '', 15, 2),
+    new Aula(m2.id, 'Bypass com Undetected Chromedriver', 'Vídeo', '', 40, 1),
+    
+    new Aula(m3.id, 'Evolução do YOLO (v10 a v12)', 'Vídeo', '', 35, 1),
+    new Aula(m3.id, 'Posicionamento Aleatório em Dados Sintéticos', 'Texto', '', 20, 2),
+    new Aula(m4.id, 'Entendendo a métrica mAP@0.5', 'Vídeo', '', 30, 1),
+    new Aula(m4.id, 'IA aplicada ao Controle de Pragas Urbanas', 'Vídeo', '', 45, 2),
+
+    new Aula(m5.id, 'Criando componentes visuais', 'Vídeo', '', 25, 1),
+    new Aula(m5.id, 'Integração de APIs com FastAPI e React', 'Texto', '', 15, 2)
+  ];
+  aulas.forEach(a => db.aulas.push(a));
+
+  // 7. Matrículas Aleatórias
+  db.matriculas.push(new Matricula(4, c1.id, '2026-04-20'));
+  db.matriculas.push(new Matricula(5, c2.id, '2026-04-22'));
+  db.matriculas.push(new Matricula(6, c2.id, '2026-04-24'));
+  db.matriculas.push(new Matricula(7, c3.id, '2026-04-25'));
+  db.matriculas.push(new Matricula(8, c3.id, '2026-04-26'));
+  db.matriculas.push(new Matricula(4, c2.id, '2026-04-27'));
+
+  // 8. Alguns Pagamentos Iniciais para a Receita aparecer no Dashboard
+  db.assinaturas.push(new Assinatura(4, 1, '2026-04-20', '2026-05-20')); // Hiorrana no Básico
+  db.assinaturas.push(new Assinatura(5, 2, '2026-04-22', '2026-10-22')); // Lorena no Pro
+  db.pagamentos.push(new Pagamento(1, 29.90, '2026-04-20', 'PIX', 'TXN-A1B2C3'));
+  db.pagamentos.push(new Pagamento(2, 79.90, '2026-04-22', 'Cartão de Crédito', 'TXN-X9Y8Z7'));
+
+  // Renderizar o estado da aplicação
+  renderCategorias();
+  renderUsuarios();
+  renderModulos();
+  renderAulas();
+  renderTrilhas();
+  renderMatriculas();
+  renderProgresso();
+  renderAvaliacoes();
+  renderCertificados();
+  renderPlanos();
+  renderAssinaturas();
+  renderPagamentos();
+  
+  populateCategoriasAll();
+  populateCursosAll();
+  populateModulosAll();
+  populateAulasAll();
+  populateUsuariosAll();
+  populatePlanosAll();
+  populateTrilhasAll();
+  
+  refreshDashboard();
+  navigate('dashboard');
+
+  // Ajustar campos de data para o dia atual
+  const today = new Date().toISOString().split('T')[0];
+  ['mat-data','prog-data','pag-data','ass-inicio','curso-data-pub'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+});
